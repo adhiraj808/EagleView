@@ -15,5 +15,3 @@ pip-delete-this-directory.txt
 # Model weights (large files)
 models/*.weights
 models/*.caffemodel
-
-
