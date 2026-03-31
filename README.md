@@ -1,17 +1,26 @@
-# Harmful Detection Project
+# Weapon Detection System
 
-This project uses deep learning models (YOLO and MobileNet SSD) to detect weapons and other harmful objects in images and video streams.
+This project uses deep learning models (YOLOv3 and MobileNet SSD) to detect weapons and other harmful objects in real-time video streams and images.
 
 ## Features
-- Real-time weapon detection using YOLOv3 and MobileNet SSD.
-- Supports both image and video file inputs.
-- High accuracy for weapon detection in various environments.
+- **Real-time Detection:** High-speed weapon detection using YOLOv3-tiny and MobileNet SSD.
+- **Visual Alerts:** A solid red banner at the top of the screen during danger, highlighting harmful objects in red boxes.
+- **Audio Alarm:** Continuous fast beep alert using `winsound` as long as a weapon is visible.
+- **Smart Filtering:** Highlights safe objects (like people, bottles, and chairs) in green boxes while ignoring them for alerts.
+- **Dynamic Pathing:** The script is built to run from any directory using absolute path management.
+
+## Project Evolution
+Originally starting from a broken state with outdated MobileNetSSD models and dead URLs, the project has been systematically upgraded:
+1. **Foundation Fixed:** Dynamic pathing and corrupted file checks were implemented.
+2. **Model Upgrade:** Switched to **YOLOv3-tiny** for improved speed and accuracy, specifically tuned for detecting guns, knives, and rifles.
+3. **UI/UX:** Added high-intensity visual and audio alerts for danger while maintaining a "safe" status for common objects.
+4. **Autonomous Setup:** The system handles its own dependencies and model verification, with sensitivity tuned to ensure high detection reliability.
 
 ## Project Structure
-- `detection.py`: Main script for real-time video stream detection.
-- `detect_image.py`: Script for detecting weapons in static images.
-- `models/`: Contains model configuration and weights (see below).
+- `weapon_detector.py`: Main script for real-time video stream and image detection.
+- `models/`: Configuration and names files for YOLO and MobileNet models.
 - `assets/`: Sample videos and images for testing.
+- `requirements.txt`: Python package dependencies.
 
 ## Prerequisites
 - Python 3.x
@@ -20,27 +29,20 @@ This project uses deep learning models (YOLO and MobileNet SSD) to detect weapon
 
 Install dependencies:
 ```bash
-pip install opencv-python numpy
+pip install -r requirements.txt
 ```
 
 ## Model Weights
-The weights files are large and are not included in this repository. Please download them and place them in the `models/` directory:
+For best performance, the required weights files should be placed in the `models/` directory. These are large files and are excluded from this repository for efficiency:
 - `yolov3.weights` (236.5 MB)
 - `weapon.weights` (234.9 MB)
 - `yolov3-tiny.weights` (33.8 MB)
 - `MobileNetSSD_deploy.caffemodel` (22.1 MB)
 
-*Note: If you have specific links for these, please add them here.*
-
 ## Usage
-To run the video detection:
+To run the main detection system:
 ```bash
-python detection.py
-```
-
-To run detection on an image:
-```bash
-python detect_image.py
+python weapon_detector.py
 ```
 
 ## License
