@@ -45,5 +45,25 @@ To run the main detection system:
 python weapon_detector.py
 ```
 
+## Camera Setup
+This project supports multiple video sources, including local webcams and mobile devices.
+
+### Using a Mobile Device (IP Webcam)
+To use your Android smartphone as a wireless camera feed:
+1. Install the **IP Webcam** app from the Google Play Store.
+2. Open the app and tap **Start server** at the bottom.
+3. Note the IP address displayed on your phone's screen (e.g., `http://192.168.1.15:8080`).
+4. In `weapon_detector.py`, update the `cam_source` variable:
+   ```python
+   # Replace with your phone's IP address followed by /video
+   cam_source = "http://192.168.1.15:8080/video"
+   ```
+
+### Using a Local Webcam
+To use your laptop's built-in camera or a USB webcam, set `cam_source` to `0`:
+```python
+cam_source = 0
+```
+
 ## License
 MIT License
