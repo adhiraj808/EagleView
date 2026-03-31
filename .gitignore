@@ -16,5 +16,4 @@ pip-delete-this-directory.txt
 models/*.weights
 models/*.caffemodel
 
-detect_image.py
-PROJECT_HISTORY.md
+
