@@ -23,7 +23,7 @@ Originally starting from a broken state with outdated MobileNetSSD models and de
 - `requirements.txt`: Python package dependencies.
 
 ## Prerequisites
-- Python 3.x
+- Python 3.x(x= 11 or 12)
 - OpenCV (`cv2`)
 - NumPy
 
