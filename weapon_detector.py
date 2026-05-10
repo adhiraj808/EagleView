@@ -3,6 +3,7 @@ import cv2
 import numpy as np
 import winsound
 import threading
+import time
 
 # ==========================================================
 # 0. ALARM SYSTEM
@@ -12,136 +13,149 @@ def play_alarm(label):
     global alarm_busy
     if not alarm_busy:
         alarm_busy = True
-        winsound.Beep(500, 1500) 
+        winsound.Beep(500, 1000) 
         alarm_busy = False
 
-# ==========================================================
-# 1. SETUP & MODEL INITIALIZATION
-# ==========================================================
-script_dir = os.path.dirname(os.path.abspath(__file__))
-weights_path = os.path.join(script_dir, "models", "weapon.weights") 
-cfg_path = os.path.join(script_dir, "models", "weapon.cfg")
-names_path = os.path.join(script_dir, "models", "weapon.names")
-
-with open(names_path, "r") as f:
-    classes = [line.strip() for line in f.readlines()]
-
-net = cv2.dnn.readNet(weights_path, cfg_path)
-output_layers = [net.getLayerNames()[i - 1] for i in net.getUnconnectedOutLayers().flatten()]
-
-# ==========================================================
-# 2. DETECTION FUNCTION
-# ==========================================================
-def detect_weapons(frame, confidence_threshold=0.2):
-    h, w, _ = frame.shape
-    blob = cv2.dnn.blobFromImage(frame, 2/255.0, (416, 416), (0, 0, 0), True, crop=False)
-    net.setInput(blob)
-    outs = net.forward(output_layers)
-    
-    boxes, confidences, class_ids = [], [], []
-    for out in outs:
-        for detection in out:
-            scores = detection[5:]
-            class_id = np.argmax(scores)
-            confidence = scores[class_id]
-            if confidence > confidence_threshold:
-                center_x = int(detection[0] * w)
-                center_y = int(detection[1] * h)
-                box_w = int(detection[2] * w)
-                box_h = int(detection[3] * h)
-                x = int(center_x - box_w / 2)
-                y = int(center_y - box_h / 2)
-                boxes.append([x, y, box_w, box_h])
-                confidences.append(float(confidence))
-                class_ids.append(class_id)
-    return boxes, confidences, class_ids
-
-# ==========================================================
-# 3. SOURCE SELECTION & PROCESSING
-# ==========================================================
-# Set cam_source to:
-# - os.path.join(script_dir, "assets", "ss3.png") (for image)
-# - "http://192.168.1.XX:8080/video" (for IP Webcam)
-# - 0 (for built-in laptop webcam)
-cam_source = os.path.join(script_dir, "assets", "ss1.png") 
-
-is_video = isinstance(cam_source, int) or (isinstance(cam_source, str) and (cam_source.startswith("http") or cam_source.endswith(".mp4") or cam_source.endswith(".avi")))
-
-cap = cv2.VideoCapture(cam_source) if is_video else None
-
-print("Starting system...")
-
-while True:
-    if is_video:
-        ret, original_frame = cap.read()
-        if not ret: 
-            print("Failed to grab frame from video source."); break
-    else:
-        original_frame = cv2.imread(cam_source)
-        if original_frame is None: print(f"Error: Could not read '{cam_source}'"); exit()
-
-    # --- PASS 1: Whole image scan ---
-    boxes, confidences, class_ids = detect_weapons(original_frame)
-
-    # --- PASS 2: Scan the other half if needed ---
-    if len(boxes) > 0:
-        first_box_center_x = boxes[0][0] + boxes[0][2] / 2
-        h, w, _ = original_frame.shape
+class WeaponDetector:
+    def __init__(self):
+        script_dir = os.path.dirname(os.path.abspath(__file__))
         
-        if first_box_center_x < w / 2:
-            slice_frame, offset_x = original_frame[:, w//2:], w // 2
-        else:
-            slice_frame, offset_x = original_frame[:, :w//2], 0
-            
-        slice_boxes, slice_confidences, slice_class_ids = detect_weapons(slice_frame, 0.15)
+        # ENGINE 1: Dedicated Weapon Model (Guns, Rifles)
+        self.w_weights = os.path.join(script_dir, "models", "weapon.weights")
+        self.w_cfg = os.path.join(script_dir, "models", "weapon.cfg")
+        with open(os.path.join(script_dir, "models", "weapon.names"), "r") as f:
+            self.w_classes = [line.strip() for line in f.readlines()]
+        self.w_net = cv2.dnn.readNet(self.w_weights, self.w_cfg)
+
+        # ENGINE 2: Tiny COCO Model (Knives, Scissors)
+        self.t_weights = os.path.join(script_dir, "models", "yolov3-tiny.weights")
+        self.t_cfg = os.path.join(script_dir, "models", "yolov3-tiny.cfg")
+        with open(os.path.join(script_dir, "models", "coco.names"), "r") as f:
+            self.t_classes = [line.strip() for line in f.readlines()]
+        self.t_net = cv2.dnn.readNet(self.t_weights, self.t_cfg)
+
+        # Optimization
+        for net in [self.w_net, self.t_net]:
+            net.setPreferableBackend(cv2.dnn.DNN_BACKEND_OPENCV)
+            net.setPreferableTarget(cv2.dnn.DNN_TARGET_CPU)
+
+        self.w_layers = [self.w_net.getLayerNames()[i - 1] for i in self.w_net.getUnconnectedOutLayers().flatten()]
+        self.t_layers = [self.t_net.getLayerNames()[i - 1] for i in self.t_net.getUnconnectedOutLayers().flatten()]
+
+    def run_detection(self, net, layers, frame, threshold=0.3, scale=1/255.0):
+        h, w, _ = frame.shape
+        blob = cv2.dnn.blobFromImage(frame, scale, (416, 416), (0, 0, 0), True, crop=False)
+        net.setInput(blob)
+        outs = net.forward(layers)
+        boxes, confs, ids = [], [], []
+        for out in outs:
+            for det in out:
+                scores = det[5:]
+                class_id = np.argmax(scores)
+                conf = scores[class_id]
+                if conf > threshold:
+                    center_x, center_y = int(det[0] * w), int(det[1] * h)
+                    bw, bh = int(det[2] * w), int(det[3] * h)
+                    boxes.append([int(center_x - bw/2), int(center_y - bh/2), bw, bh])
+                    confs.append(float(conf))
+                    ids.append(class_id)
+        return boxes, confs, ids
+
+    def process_frame(self, frame, draw_boxes=True, return_details=False):
+        all_boxes, all_confs, all_labels = [], [], []
+
+        # 1. Run Weapon Engine
+        w_boxes, w_confs, w_ids = self.run_detection(self.w_net, self.w_layers, frame, 0.3, 2/255.0)
+        for b, c, i in zip(w_boxes, w_confs, w_ids):
+            all_boxes.append(b)
+            all_confs.append(c)
+            all_labels.append(self.w_classes[i])
+
+        # 2. Run Tiny Engine for Knives
+        t_boxes, t_confs, t_ids = self.run_detection(self.t_net, self.t_layers, frame, 0.3, 1/255.0)
+        for b, c, i in zip(t_boxes, t_confs, t_ids):
+            label = self.t_classes[i].lower()
+            if label in ["knife", "scissors"]:
+                all_boxes.append(b)
+                all_confs.append(c)
+                all_labels.append(label.capitalize())
+
+        # 3. Clean up overlapping boxes
+        indices = cv2.dnn.NMSBoxes(all_boxes, all_confs, 0.3, 0.4)
         
-        # --- DUPLICATE CHECK ---
-        for i, s_box in enumerate(slice_boxes):
-            is_duplicate = False
-            adjusted_x = s_box[0] + offset_x
-            
-            for main_box in boxes:
-                # Check horizontal distance between box centers
-                dist_x = abs((adjusted_x + s_box[2]/2) - (main_box[0] + main_box[2]/2))
-                if dist_x < main_box[2] * 0.5: # If they overlap significantly
-                    is_duplicate = True
-                    break
-            
-            if not is_duplicate:
-                s_box[0] += offset_x 
-                boxes.append(s_box)
-                confidences.append(slice_confidences[i])
-                class_ids.append(slice_class_ids[i])
+        detected_items = []
+        detections = []
+        if len(indices) > 0:
+            for i in indices.flatten():
+                label = all_labels[i]
+                detected_items.append(label)
+                x, y, w, h = all_boxes[i]
+                confidence = float(all_confs[i])
 
-    # --- Final Drawing ---
-    # Non-Maximum Suppression (removes close duplicates)
-    indexes = cv2.dnn.NMSBoxes(boxes, confidences, score_threshold=0.15, nms_threshold=0.4)
+                detections.append({
+                    "label": label,
+                    "confidence": confidence,
+                    "confidence_pct": round(confidence * 100, 1),
+                    "bbox": {
+                        "x": int(x),
+                        "y": int(y),
+                        "w": int(w),
+                        "h": int(h)
+                    }
+                })
+                
+                if draw_boxes:
+                    acc = f"{int(all_confs[i]*100)}%"
+                    cv2.rectangle(frame, (x, y), (x + w, y + h), (0, 0, 255), 3)
+                    cv2.putText(frame, f"{label}: {acc}", (x, y - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 255), 2)
+                    threading.Thread(target=play_alarm, args=(label,), daemon=True).start()
 
-    if len(indexes) > 0:
-        for i in indexes.flatten():
-            x, y, w, h = boxes[i]
-            label = str(classes[class_ids[i]])
-            accuracy = f"{int(confidences[i]*100)}%"
-            
-            # Draw final tight boxes
-            cv2.rectangle(original_frame, (x, y), (x + w, y + h), (0, 0, 255), 2)
-            cv2.putText(original_frame, f"{label}: {accuracy}", (x, y - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 255), 2)
-            threading.Thread(target=play_alarm, args=(label,), daemon=True).start()
+            if draw_boxes and len(detected_items) > 0:
+                cv2.rectangle(frame, (0,0), (frame.shape[1], 50), (0,0,255), -1)
+                cv2.putText(frame, "!!! HARMFUL ITEM DETECTED !!!", (20, 35), cv2.FONT_HERSHEY_SIMPLEX, 1, (255,255,255), 2)
 
-        cv2.rectangle(original_frame, (0,0), (original_frame.shape[1], 50), (0,0,255), -1)
-        cv2.putText(original_frame, "!!! WEAPON(S) DETECTED !!!", (20, 35), cv2.FONT_HERSHEY_SIMPLEX, 1, (255,255,255), 2)
+        if return_details:
+            return frame, detected_items, detections
+        return frame, detected_items
 
-    cv2.imshow("Weapon Detection System", original_frame)
-    
-    # Logic to exit
-    if not is_video:
-        print("Image processed. Press any key on the window to exit.")
-        cv2.waitKey(0)
-        break
-    
-    if cv2.waitKey(1) & 0xFF == ord('q'):
-        print("System stopped by user.")
-        break
+if __name__ == "__main__":
+    detector = WeaponDetector()
+    cap = cv2.VideoCapture(0)
+    last_log_second = -1
+    last_labels = ()
 
-if cap: cap.release()
-cv2.destroyAllWindows()
+    while True:
+        ret, frame = cap.read()
+        if not ret:
+            break
+
+        processed, _, detections = detector.process_frame(frame, return_details=True)
+
+        now_second = int(time.time())
+        current_labels = tuple(sorted(d["label"] for d in detections))
+        should_log = False
+
+        if current_labels != last_labels:
+            should_log = True
+        elif detections and now_second != last_log_second:
+            should_log = True
+
+        if should_log:
+            if detections:
+                summary = ", ".join(
+                    f"{d['label']} ({d['confidence_pct']:.1f}%)" for d in detections
+                )
+                print(f"[DETECTION] {summary}")
+            elif last_labels:
+                print("[DETECTION] Clear")
+
+            last_labels = current_labels
+            last_log_second = now_second
+
+        cv2.imshow("Dual Engine Test", processed)
+
+        if cv2.waitKey(1) & 0xFF == ord('q'):
+            break
+
+    cap.release()
+    cv2.destroyAllWindows()
