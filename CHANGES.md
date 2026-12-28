@@ -69,6 +69,7 @@ The old model seems to win on the last two rows, but it called almost every phot
 
 **Project**
 - `LICENSE`: the MIT licence for the code.
+- `backend/models/LICENSE`: the AGPL-3.0 licence for `eagleview.pt`.
 - `docs/images/`: the logo and screenshots of the new interface.
 - `README.md`: rewritten.
 

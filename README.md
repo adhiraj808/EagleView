@@ -120,7 +120,7 @@ CHANGES.md             what changed from the first version, and why
 
 The code in this repository is under the [MIT licence](LICENSE).
 
-Two parts have their own terms. The app uses Ultralytics YOLO26, which is under AGPL-3.0, and `eagleview.pt` was trained from Ultralytics weights, so AGPL-3.0 applies to them. A closed-source or commercial product needs a separate licence from Ultralytics.
+Two parts have their own terms. The app uses Ultralytics YOLO26, which is under AGPL-3.0, and `eagleview.pt` was trained from Ultralytics weights, so [AGPL-3.0](backend/models/LICENSE) applies to them. A closed-source or commercial product needs a separate licence from Ultralytics.
 
 ## Data sources
 
