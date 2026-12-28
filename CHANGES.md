@@ -12,7 +12,7 @@ This file records what was changed, added and removed, and why. It compares the 
 | Harmless things | Often reported as weapons | Phone, wallet, banknote, card and umbrella are recognised as safe |
 | Memory | None | Remembers items you name, and recognises them later |
 | Interface | One HTML page | React app with photo check, live camera, remembered items and history |
-| Time per photo | 5 to 10 seconds, on the processor | Less than 0.1 seconds, on an RTX 3050 |
+| Time per photo | 5 to 10 seconds, on the processor | About 0.1 seconds, on an RTX 3050 |
 
 ## Results
 
@@ -20,21 +20,21 @@ These photos were never used in training. "Flagged" means Harmful or Check it.
 
 | Test set | Photos | Weapon photos marked Harmful | Weapon photos flagged | Safe photos wrongly marked Harmful |
 | --- | --- | --- | --- | --- |
-| Ordinary photos | 488 | 96% | 99% | 1% |
-| Security camera | 468 | 66% | 85% | 15% |
-| Half-hidden weapons | 300 | 43% | 68% | no safe photos in this set |
+| Ordinary photos | 488 | 97% | 99.7% | 0.5% |
+| Security camera | 468 | 71% | 90% | 20% |
+| Half-hidden weapons | 300 | 52% | 77% | no safe photos in this set |
 
 Old and new model on the same smaller sample:
 
 | Sample | Safe photos wrongly marked: old | New | Weapon photos marked Harmful: old | New |
 | --- | --- | --- | --- | --- |
 | Ordinary photos | 19 of 21 | 0 of 21 | 24 of 39 | 39 of 39 |
-| Security camera | 23 of 24 | 2 of 24 | 32 of 36 | 27 of 36 |
-| Half-hidden weapons | none in the sample | none in the sample | 55 of 60 | 26 of 60 |
+| Security camera | 23 of 24 | 3 of 24 | 32 of 36 | 28 of 36 |
+| Half-hidden weapons | none in the sample | none in the sample | 55 of 60 | 29 of 60 |
 
 The old model seems to win on the last two rows, but it called almost every photo a weapon, with or without one. That is why its output was wrong so often.
 
-**Still weak:** security-camera views and half-hidden weapons. A "Safe" result is not a guarantee.
+**Still weak:** security-camera views and half-hidden weapons. About half of the safe security-camera photos were marked Harmful or Check it. A "Safe" result is not a guarantee.
 
 ## What we did, step by step
 
@@ -53,7 +53,7 @@ The old model seems to win on the last two rows, but it called almost every phot
 - `backend/memory.py`: remembered items and the last 200 checks, stored on your own computer.
 - `backend/models/eagleview.pt`: the trained model.
 - `backend/models/eagleview_metrics.json`: the test results.
-- `backend/tests/test_app.py`: 13 automatic tests.
+- `backend/tests/test_app.py`: 15 automatic tests.
 
 **Frontend**
 - `frontend/`: a React and Vite app that replaces the single HTML page.
@@ -97,7 +97,9 @@ The old model seems to win on the last two rows, but it called almost every phot
 | The old model failed to load | OpenCV 5 dropped support for its file format | `opencv-python<5` in `backend/requirements.txt` |
 | The old model became 4 times slower | Another library limited OpenCV to one processor thread | The limit is lifted after loading |
 | Live camera said "connection to the server was lost" | The WebSocket library was not installed | Install everything in `backend/requirements.txt`, which lists `uvicorn[standard]` |
-| Every photo took 5 seconds | The graphics card prepared itself again for each new photo size and each new thread | One thread and one input size, prepared while the app starts. Now about 0.06 seconds |
+| Every photo took 5 seconds | The graphics card prepared itself again for each new photo size and each new thread | One thread and one input size, prepared while the app starts. Now about 0.1 seconds |
+| One object got two to four boxes in large photos | Each zoomed-in part cut the object and reported its own piece | Cut pieces are joined into one box. On 384 validation photos, well-placed boxes rose from 58% to 82% |
+| Some weapons were just under the limits | The limits were first guesses | Harmful now starts at 40% and Check it at 15%, chosen on 900 validation photos. More weapons are found, but false alarms in security-camera photos rose from 15% to 20% |
 | A remembered item was missed when turned sideways | Matching is weak at 90 degrees | Every item is saved in four rotations |
 
 ## Ideas for next time

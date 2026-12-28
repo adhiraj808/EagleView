@@ -5,20 +5,20 @@
       "photos": 488,
       "weapon_photos": 303,
       "safe_photos": 185,
-      "weapons_caught": 0.9637,
-      "weapons_caught_or_flagged": 0.9868,
+      "weapons_caught": 0.967,
+      "weapons_caught_or_flagged": 0.9967,
       "false_alarms": 0.0054,
-      "ms_per_photo": 69,
+      "ms_per_photo": 103,
       "counts": {
         "harmful": {
-          "harmful": 292,
-          "check": 7,
-          "safe": 4
+          "harmful": 293,
+          "check": 9,
+          "safe": 1
         },
         "safe": {
           "harmful": 1,
-          "check": 2,
-          "safe": 182
+          "check": 5,
+          "safe": 179
         }
       },
       "map50": 0.9298,
@@ -36,20 +36,20 @@
       "photos": 468,
       "weapon_photos": 331,
       "safe_photos": 137,
-      "weapons_caught": 0.6556,
-      "weapons_caught_or_flagged": 0.855,
-      "false_alarms": 0.1533,
-      "ms_per_photo": 81,
+      "weapons_caught": 0.713,
+      "weapons_caught_or_flagged": 0.8973,
+      "false_alarms": 0.1971,
+      "ms_per_photo": 147,
       "counts": {
         "harmful": {
-          "harmful": 217,
-          "check": 66,
-          "safe": 48
+          "harmful": 236,
+          "check": 61,
+          "safe": 34
         },
         "safe": {
-          "harmful": 21,
-          "check": 28,
-          "safe": 88
+          "harmful": 27,
+          "check": 40,
+          "safe": 70
         }
       },
       "map50": 0.3312,
@@ -64,15 +64,15 @@
       "photos": 300,
       "weapon_photos": 300,
       "safe_photos": 0,
-      "weapons_caught": 0.4333,
-      "weapons_caught_or_flagged": 0.6833,
+      "weapons_caught": 0.52,
+      "weapons_caught_or_flagged": 0.7667,
       "false_alarms": null,
-      "ms_per_photo": 21,
+      "ms_per_photo": 59,
       "counts": {
         "harmful": {
-          "harmful": 130,
-          "check": 75,
-          "safe": 95
+          "harmful": 156,
+          "check": 74,
+          "safe": 70
         },
         "safe": {
           "harmful": 0,
@@ -123,7 +123,7 @@
         "weapons_caught": 1.0,
         "weapons_caught_or_flagged": 1.0,
         "false_alarms": 0.0,
-        "ms_per_photo": 69,
+        "ms_per_photo": 147,
         "counts": {
           "harmful": {
             "harmful": 39,
@@ -164,20 +164,20 @@
         "photos": 60,
         "weapon_photos": 36,
         "safe_photos": 24,
-        "weapons_caught": 0.75,
-        "weapons_caught_or_flagged": 0.9167,
-        "false_alarms": 0.0833,
-        "ms_per_photo": 74,
+        "weapons_caught": 0.7778,
+        "weapons_caught_or_flagged": 0.9444,
+        "false_alarms": 0.125,
+        "ms_per_photo": 163,
         "counts": {
           "harmful": {
-            "harmful": 27,
+            "harmful": 28,
             "check": 6,
-            "safe": 3
+            "safe": 2
           },
           "safe": {
-            "harmful": 2,
-            "check": 2,
-            "safe": 20
+            "harmful": 3,
+            "check": 5,
+            "safe": 16
           }
         }
       }
@@ -208,15 +208,15 @@
         "photos": 60,
         "weapon_photos": 60,
         "safe_photos": 0,
-        "weapons_caught": 0.4333,
-        "weapons_caught_or_flagged": 0.65,
+        "weapons_caught": 0.4833,
+        "weapons_caught_or_flagged": 0.75,
         "false_alarms": null,
-        "ms_per_photo": 24,
+        "ms_per_photo": 61,
         "counts": {
           "harmful": {
-            "harmful": 26,
-            "check": 13,
-            "safe": 21
+            "harmful": 29,
+            "check": 16,
+            "safe": 15
           },
           "safe": {
             "harmful": 0,

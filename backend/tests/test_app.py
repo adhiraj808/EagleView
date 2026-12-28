@@ -10,7 +10,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import app as server  # noqa: E402
-from detector import Detector, merge  # noqa: E402
+from detector import Detector, join_pieces, merge  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 from memory import Memory  # noqa: E402
 
@@ -182,3 +182,15 @@ def test_merge_drops_pieces_but_keeps_neighbours():
         ]
     )
     assert [(label, score) for label, score, _ in kept] == [("Gun", 0.9), ("Knife", 0.7)]
+
+
+def test_pieces_of_a_cut_object_become_one_box():
+    left, right = ("Gun", 0.6, (0, 0, 60, 40)), ("Gun", 0.9, (45, 0, 100, 40))
+    assert join_pieces([], [left, right]) == [("Gun", 0.9, (0, 0, 100, 40))]
+    # A complete find keeps its own box and takes the higher confidence.
+    assert join_pieces([("Gun", 0.5, (0, 0, 98, 40))], [left, right]) == [("Gun", 0.9, (0, 0, 98, 40))]
+
+
+def test_separate_or_different_objects_are_not_joined():
+    pieces = [("Gun", 0.9, (0, 0, 40, 40)), ("Gun", 0.8, (60, 0, 100, 40)), ("Phone", 0.7, (10, 0, 50, 40))]
+    assert sorted(join_pieces([], pieces)) == sorted(pieces)

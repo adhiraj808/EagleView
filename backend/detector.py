@@ -19,8 +19,9 @@ CLASS_LEVEL = {"Gun": "harmful", "Rifle": "harmful", "Knife": "harmful", "Blade"
 HARMFUL_TITLE = "Harmful object"
 
 # A weapon at or above SURE is reported as harmful, between UNSURE and SURE as "check".
-SURE = 0.45
-UNSURE = 0.25
+# Chosen on 900 validation photos, never on the test photos. Choose them again after new training.
+SURE = 0.40
+UNSURE = 0.15
 SAFE_MIN = 0.35
 # Weaker boxes are never shown, but are still compared with remembered items.
 PROPOSAL_MIN = 0.05
@@ -56,6 +57,37 @@ def merge(found):
         else:
             kept.append(item)
     return kept
+
+
+def join_pieces(whole, pieces):
+    """Fit objects that were cut by the edge of a zoomed-in tile back together.
+
+    `whole` holds complete finds, `pieces` the cut ones. A piece on a complete object of the same
+    kind only passes on its confidence. Other pieces that overlap are joined into one box.
+    """
+    whole, loose = list(whole), []
+    for name, score, box in sorted(pieces, key=lambda entry: -entry[1]):
+        for index, (other, other_score, other_box) in enumerate(whole):
+            if name == other and other_score >= UNSURE and box_overlap(box, other_box)[1] > 0.6:
+                whole[index] = (other, max(score, other_score), other_box)
+                break
+        else:
+            loose.append((name, score, box))
+    joined = []
+    for name, score, box in loose:
+        # Joining can bring a box into contact with another one, so repeat until nothing overlaps.
+        while True:
+            touching = [item for item in joined if item[0] == name and box_overlap(box, item[2])[1] > 0.1]
+            if not touching:
+                break
+            joined = [item for item in joined if item not in touching]
+            score = max(score, *(item[1] for item in touching))
+            boxes = [box, *(item[2] for item in touching)]
+            box = (
+                min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes)
+            )
+        joined.append((name, score, box))
+    return whole + joined
 
 
 class OldDetector:
@@ -190,9 +222,17 @@ class Detector:
         if self.model and thorough and max(height, width) >= 900:
             tiles = list(self._tiles(height, width))
             crops = [np.ascontiguousarray(image[y1:y2, x1:x2]) for x1, y1, x2, y2 in tiles]
-            for (x, y, _, _), crop, hits in zip(tiles, crops, self._predict(crops, size)):
-                hits = self._locate(crop, hits, size)
-                found += [(name, score, (b[0] + x, b[1] + y, b[2] + x, b[3] + y)) for name, score, b in hits]
+            pieces = []
+            for (x1, y1, x2, y2), crop, hits in zip(tiles, crops, self._predict(crops, size)):
+                for name, score, b in self._locate(crop, hits, size):
+                    box = (b[0] + x1, b[1] + y1, b[2] + x1, b[3] + y1)
+                    # Only the edges inside the photo cut objects.
+                    is_cut = (
+                        (x1 > 0 and box[0] < x1 + 4) or (y1 > 0 and box[1] < y1 + 4)
+                        or (x2 < width and box[2] > x2 - 4) or (y2 < height and box[3] > y2 - 4)
+                    )
+                    (pieces if is_cut else found).append((name, score, box))
+            found = join_pieces(found, pieces)
         elapsed = (time.perf_counter() - started) * 1000
 
         detections, proposals = [], []

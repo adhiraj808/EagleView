@@ -28,18 +28,18 @@ The model was tested on 1,256 photos that were never used in training. "Flagged"
 
 | Test set | Photos | Weapon photos marked Harmful | Weapon photos flagged | Safe photos wrongly marked Harmful |
 | --- | --- | --- | --- | --- |
-| Ordinary photos | 488 | 96% | 99% | 1% |
-| Security camera | 468 | 66% | 85% | 15% |
-| Half-hidden weapons | 300 | 43% | 68% | no safe photos in this set |
+| Ordinary photos | 488 | 97% | 99.7% | 0.5% |
+| Security camera | 468 | 71% | 90% | 20% |
+| Half-hidden weapons | 300 | 52% | 77% | no safe photos in this set |
 
-The first version used ready-made YOLOv3 models. On the same 45 safe photos, it wrongly marked 42 as weapons, and the new model marked 2. A check takes less than 0.1 seconds on an RTX 3050 laptop, against 5 to 10 seconds before on the processor.
+The first version used ready-made YOLOv3 models. On the same 45 safe photos, it wrongly marked 42 as weapons, and the new model marked 3. A check takes about 0.1 seconds on an RTX 3050 laptop, against 5 to 10 seconds before on the processor.
 
-EagleView can miss weapons, above all in security-camera views and when they are partly covered. Use it as a second pair of eyes, not as the only safety check.
+EagleView can miss weapons, above all in security-camera views and when they are partly covered. Security-camera views also raise the most false alarms: about half of the safe ones were marked Harmful or Check it. Use it as a second pair of eyes, not as the only safety check.
 
 ## How it works
 
 1. **Detection.** A YOLO26s model, trained for this project on 17,421 photos, finds the objects. Large photos are also searched in four zoomed-in parts, to catch small items.
-2. **Placing the box.** If a box covers most of the photo, the photo is searched again with an empty border. A guess that still cannot be placed on an object is dropped.
+2. **Placing the box.** If a box covers most of the photo, the photo is searched again with an empty border. A guess that still cannot be placed on an object is dropped. Pieces of an object that was cut by the zoomed-in parts are joined into one box.
 3. **Memory.** A DINOv2 model turns each named item into a fingerprint, saved in four rotations. Later photos are compared with these fingerprints.
 4. **Hidden weapons.** 3,500 of the training photos are made-up scenes. Real weapons were cut out, turned to random angles and partly covered. Harmless items were added in the same way, so the model could not learn that "pasted" means "weapon".
 
