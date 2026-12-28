@@ -1,0 +1,230 @@
+{
+  "date": "2026-12-28",
+  "sets": {
+    "test": {
+      "photos": 488,
+      "weapon_photos": 303,
+      "safe_photos": 185,
+      "weapons_caught": 0.9637,
+      "weapons_caught_or_flagged": 0.9868,
+      "false_alarms": 0.0054,
+      "ms_per_photo": 69,
+      "counts": {
+        "harmful": {
+          "harmful": 292,
+          "check": 7,
+          "safe": 4
+        },
+        "safe": {
+          "harmful": 1,
+          "check": 2,
+          "safe": 182
+        }
+      },
+      "map50": 0.9298,
+      "map50_95": 0.7553,
+      "per_class_ap50": {
+        "Gun": 0.9987,
+        "Blade": 0.9009,
+        "Phone": 0.9374,
+        "Wallet": 0.8035,
+        "Banknote": 0.995,
+        "Card": 0.9431
+      }
+    },
+    "cctv": {
+      "photos": 468,
+      "weapon_photos": 331,
+      "safe_photos": 137,
+      "weapons_caught": 0.6556,
+      "weapons_caught_or_flagged": 0.855,
+      "false_alarms": 0.1533,
+      "ms_per_photo": 81,
+      "counts": {
+        "harmful": {
+          "harmful": 217,
+          "check": 66,
+          "safe": 48
+        },
+        "safe": {
+          "harmful": 21,
+          "check": 28,
+          "safe": 88
+        }
+      },
+      "map50": 0.3312,
+      "map50_95": 0.1779,
+      "per_class_ap50": {
+        "Gun": 0.6939,
+        "Blade": 0.2029,
+        "Umbrella": 0.0967
+      }
+    },
+    "hidden": {
+      "photos": 300,
+      "weapon_photos": 300,
+      "safe_photos": 0,
+      "weapons_caught": 0.4333,
+      "weapons_caught_or_flagged": 0.6833,
+      "false_alarms": null,
+      "ms_per_photo": 21,
+      "counts": {
+        "harmful": {
+          "harmful": 130,
+          "check": 75,
+          "safe": 95
+        },
+        "safe": {
+          "harmful": 0,
+          "check": 0,
+          "safe": 0
+        }
+      },
+      "map50": 0.5803,
+      "map50_95": 0.3842,
+      "per_class_ap50": {
+        "Gun": 0.5659,
+        "Blade": 0.5063,
+        "Phone": 0.6161,
+        "Wallet": 0.4451,
+        "Banknote": 0.8258,
+        "Card": 0.6871,
+        "Umbrella": 0.4155
+      }
+    }
+  },
+  "baseline_sample": {
+    "test": {
+      "old": {
+        "photos": 60,
+        "weapon_photos": 39,
+        "safe_photos": 21,
+        "weapons_caught": 0.6154,
+        "weapons_caught_or_flagged": 0.6154,
+        "false_alarms": 0.9048,
+        "ms_per_photo": 4795,
+        "counts": {
+          "harmful": {
+            "harmful": 24,
+            "check": 0,
+            "safe": 15
+          },
+          "safe": {
+            "harmful": 19,
+            "check": 0,
+            "safe": 2
+          }
+        }
+      },
+      "new": {
+        "photos": 60,
+        "weapon_photos": 39,
+        "safe_photos": 21,
+        "weapons_caught": 1.0,
+        "weapons_caught_or_flagged": 1.0,
+        "false_alarms": 0.0,
+        "ms_per_photo": 69,
+        "counts": {
+          "harmful": {
+            "harmful": 39,
+            "check": 0,
+            "safe": 0
+          },
+          "safe": {
+            "harmful": 0,
+            "check": 0,
+            "safe": 21
+          }
+        }
+      }
+    },
+    "cctv": {
+      "old": {
+        "photos": 60,
+        "weapon_photos": 36,
+        "safe_photos": 24,
+        "weapons_caught": 0.8889,
+        "weapons_caught_or_flagged": 0.8889,
+        "false_alarms": 0.9583,
+        "ms_per_photo": 7878,
+        "counts": {
+          "harmful": {
+            "harmful": 32,
+            "check": 0,
+            "safe": 4
+          },
+          "safe": {
+            "harmful": 23,
+            "check": 0,
+            "safe": 1
+          }
+        }
+      },
+      "new": {
+        "photos": 60,
+        "weapon_photos": 36,
+        "safe_photos": 24,
+        "weapons_caught": 0.75,
+        "weapons_caught_or_flagged": 0.9167,
+        "false_alarms": 0.0833,
+        "ms_per_photo": 74,
+        "counts": {
+          "harmful": {
+            "harmful": 27,
+            "check": 6,
+            "safe": 3
+          },
+          "safe": {
+            "harmful": 2,
+            "check": 2,
+            "safe": 20
+          }
+        }
+      }
+    },
+    "hidden": {
+      "old": {
+        "photos": 60,
+        "weapon_photos": 60,
+        "safe_photos": 0,
+        "weapons_caught": 0.9167,
+        "weapons_caught_or_flagged": 0.9167,
+        "false_alarms": null,
+        "ms_per_photo": 9883,
+        "counts": {
+          "harmful": {
+            "harmful": 55,
+            "check": 0,
+            "safe": 5
+          },
+          "safe": {
+            "harmful": 0,
+            "check": 0,
+            "safe": 0
+          }
+        }
+      },
+      "new": {
+        "photos": 60,
+        "weapon_photos": 60,
+        "safe_photos": 0,
+        "weapons_caught": 0.4333,
+        "weapons_caught_or_flagged": 0.65,
+        "false_alarms": null,
+        "ms_per_photo": 24,
+        "counts": {
+          "harmful": {
+            "harmful": 26,
+            "check": 13,
+            "safe": 21
+          },
+          "safe": {
+            "harmful": 0,
+            "check": 0,
+            "safe": 0
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,56 @@
+classes:
+  Gun:
+    aliases:
+      - gun
+      - guns
+      - handgun
+      - hand gun
+      - pistol
+      - pistols
+      - firearm
+      - firearms
+  Rifle:
+    aliases:
+      - rifle
+      - rifles
+      - long gun
+      - long guns
+      - long_guns
+      - heavy gun
+      - heavyweapon
+      - automatic rifle
+      - assault rifle
+      - sniper
+      - smg
+      - larga
+  Shotgun:
+    aliases:
+      - shotgun
+      - shotguns
+  Knife:
+    aliases:
+      - knife
+      - knife weapon
+      - knife_weapon
+      - knife deploy
+      - knife_deploy
+      - blade
+      - blades
+  Scissors:
+    aliases:
+      - scissors
+  Weapon:
+    aliases:
+      - weapon
+      - weapons
+
+ignore:
+  - aggressor
+  - blood
+  - fire
+  - hand
+  - person
+  - stabbing
+  - victim
+  - violence
+  - al

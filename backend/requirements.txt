@@ -1,0 +1,9 @@
+# Install the GPU build of PyTorch first:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+ultralytics>=8.4
+timm
+opencv-python<5  # version 5 cannot load the original YOLOv3 model
+numpy>=2.0
+fastapi
+uvicorn[standard]
+python-multipart

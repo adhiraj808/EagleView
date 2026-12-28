@@ -1,0 +1,10 @@
+-r requirements.txt
+huggingface_hub
+pytest
+httpx
+
+# Used only by the older dataset scripts
+datasets
+PyYAML
+Pillow
+tqdm

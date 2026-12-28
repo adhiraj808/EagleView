@@ -13,7 +13,25 @@ pip-delete-this-directory.txt
 .idea/
 
 # Model weights (large files)
-models/*.weights
-models/*.caffemodel
+**/models/*.weights
+**/models/*.caffemodel
+**/models/*.pt
+**/models/*.onnx
+!backend/models/eagleview.pt
+/yolo*.pt
+training/datasets/
+backend/data/
+
+# Local test photos. Screenshots for the README belong in docs/images/.
+assets/*.png
+assets/*.jpg
+assets/*.jpeg
+
+.backup_before_revamp/
+runs/
+exports/
 
 start_server.bat
+
+TRAINING_AND_DATA_PLAYBOOK.md
+CCTV_DEFENCE_EXTENSION_GUIDE.md
